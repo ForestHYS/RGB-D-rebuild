@@ -4,6 +4,7 @@ import open3d as o3d
 
 from rgbd_keyframes.dataset import CameraIntrinsics, RGBDFrame
 from run_tum_experiments import holdout_depth_metrics
+from run_fusion_audit import per_view_metrics
 
 
 def test_raycast_depth_uses_camera_z_and_counts_missing_coverage(tmp_path):
@@ -23,3 +24,15 @@ def test_raycast_depth_uses_camera_z_and_counts_missing_coverage(tmp_path):
     shifted=holdout_depth_metrics(mesh,[frame],intr,stride=1)
     assert np.isclose(shifted['holdout_mae_m'],.1,atol=1e-5)
     assert shifted['holdout_within_5cm']==0
+    audit,views=per_view_metrics(mesh,[frame],intr,stride=1)
+    assert views[0]['valid']==47
+    for key in ['holdout_coverage','holdout_within_5cm','holdout_mae_m']:
+        assert np.isclose(audit[key],shifted[key],atol=1e-7)
+    assert np.isclose(audit['clipped_mae_with_missing_m'],.1,atol=1e-6)
+    # Shrinking the plane removes predictions: those pixels must fail, and
+    # receive the full 10 cm clipped penalty rather than disappear from MAE.
+    mesh.scale(.1,center=np.array([0.,0.,2.1]))
+    partial,views=per_view_metrics(mesh,[frame],intr,stride=1)
+    assert partial['holdout_coverage']<1
+    assert partial['holdout_within_5cm']==0
+    assert np.isclose(partial['clipped_mae_with_missing_m'],.1,atol=1e-6)

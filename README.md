@@ -173,3 +173,31 @@ python make_motion_validation_demo.py
 ```
 
 初次下载约 1.44 GB 官方数据包，仅解出使用帧。输出位于 `output/motion_validation/`，包括协议、全部模型、分段评价、选帧分布、场景图片和 10 秒真实片段演示。数据及输出继续由 `.gitignore` 排除。
+
+## 离线重建质量模式：精细 TSDF 与输入质量检查
+
+当前可保留的改进主要来自重建后端。`reconstruct_surface.py` 在相同均匀选帧预算下尝试精细 TSDF，必要时进行受观测范围限制的 Poisson 补面；用最多 32 个未融合输入深度检查候选质量，检查不通过则保留前一阶段。外部留出深度不参与决策。原 `main.py` 的默认流程不变，失败的选帧融合只保留为实验代码。
+
+```powershell
+$env:OMP_NUM_THREADS="6"
+$env:OPENBLAS_NUM_THREADS="1"
+$env:MKL_NUM_THREADS="1"
+python reconstruct_surface.py --data data/tum/rgbd_dataset_freiburg1_room_320 --output output/controlled_room15 --budget-ratio .15
+```
+
+输出包括最终 `mesh.ply`、表面采样 `point_cloud.ply`、帧索引与完整耗时 `run.json`、候选评分及回退记录 `input_quality_checks.json`。默认最多取 300 个覆盖全轨迹的输入帧。`--surface-mode fine_tsdf` 跳过补面与控制器，`--surface-mode completed` 固定执行补面，便于复现消融；这两种固定模式不提供自动回退。
+
+控制器在 room 的 15% / 30% 档通过率改善约 4.57 / 2.56 个百分点，在 desk 改善约 1.12 / 0.89 个百分点。控制器冻结后，新增 desk2 录制的主采样位置改善约 1.87 / 1.13 个百分点，六组采样位置测试均为正。旧场景属于控制器开发检查；desk2 是新录制、相同办公区域。pioneer 长轨迹仍有误差变大的情况，30% 主位置触发回退，并无提升。不能声称普遍有效。
+
+这是固定**融合帧数**预算下的质量选项，并非加速方案：候选可能重复融合同一批帧，还会读取额外输入深度做检查；本次控制器约 5–33 秒，原粗 TSDF 约 1–2 秒，均使用 CPU。完整消融、负结果、全帧参照、误差与耗时见 [EXPERIMENTS.md](EXPERIMENTS.md)。Poisson 和 TSDF 是既有算法，收益不应归功于原自适应选帧。
+
+```powershell
+# 新录制验证数据（约 349 MB，默认 prepare_tum 仍只准备 desk/room）
+python prepare_tum.py --sequences desk2 --frames 300 --holdout 90
+python run_controller_validation.py
+python analyze_controller_validation.py
+python make_controller_visuals.py
+python summarize_reconstruction.py
+```
+
+上述完整验证命令还依赖 `prepare_reconstruction_validation.py` 准备的旧场景新观测；仅测试 desk2 可用 `python run_controller_validation.py --scenes desk2`。该脚本输出目录属于一次完整运行，重新只测部分场景会重写摘要，原模型仍保留。最终演示位于 `output/controller_validation/controlled_reconstruction_demo.mp4`；可版本化的协议与全部实验指标位于 `experiments/`。

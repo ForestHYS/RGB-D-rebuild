@@ -34,6 +34,8 @@ def reconstruct_tsdf(
     voxel_length: float = 0.02,
     sdf_trunc: float = 0.06,
     depth_trunc: float = 4.0,
+    depth_images: dict = None,
+    depth_sampling_stride: int = 4,
 ) -> ReconstructionResult:
     process = psutil.Process()
     memory_before = process.memory_info().rss / 1024**2
@@ -42,12 +44,14 @@ def reconstruct_tsdf(
         voxel_length=voxel_length,
         sdf_trunc=sdf_trunc,
         color_type=o3d.pipelines.integration.TSDFVolumeColorType.RGB8,
+        depth_sampling_stride=depth_sampling_stride,
     )
     camera = to_open3d_intrinsics(intr)
     for idx in indices:
         frame = frames[idx]
         color_bgr = cv2.imread(str(frame.rgb_path), cv2.IMREAD_COLOR)
-        depth_raw = cv2.imread(str(frame.depth_path), cv2.IMREAD_UNCHANGED)
+        depth_raw = (depth_images[idx] if depth_images is not None else
+                     cv2.imread(str(frame.depth_path), cv2.IMREAD_UNCHANGED))
         if color_bgr is None or depth_raw is None:
             raise FileNotFoundError(f"Unable to read RGB-D frame {idx}")
         color_rgb = cv2.cvtColor(color_bgr, cv2.COLOR_BGR2RGB)

@@ -19,6 +19,7 @@ from rgbd_keyframes.dataset import CameraIntrinsics, load_tum_sequence
 SOURCES = {
     'desk': ('https://webshare.cvg.cit.tum.de/g/rgbd/dataset/freiburg1/rgbd_dataset_freiburg1_desk.tgz', 344011403),
     'room': ('https://webshare.cvg.cit.tum.de/g/rgbd/dataset/freiburg1/rgbd_dataset_freiburg1_room.tgz', 782381450),
+    'desk2': ('https://webshare.cvg.cit.tum.de/g/rgbd/dataset/freiburg1/rgbd_dataset_freiburg1_desk2.tgz', 349445005),
 }
 
 
@@ -167,7 +168,7 @@ def prepare(name: str, root: Path, frame_count: int, holdout_count: int) -> dict
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--sequences', nargs='+', choices=list(SOURCES), default=list(SOURCES))
+    p.add_argument('--sequences', nargs='+', choices=list(SOURCES), default=['desk', 'room'])
     p.add_argument('--root', type=Path, default=Path('data/tum'))
     p.add_argument('--frames', type=int, default=300)
     p.add_argument('--holdout', type=int, default=40)

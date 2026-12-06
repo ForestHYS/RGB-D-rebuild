@@ -1,0 +1,13 @@
+{
+  "frozen_date": "2026-12-07",
+  "input_probe_frames": 32,
+  "probe_pixel_stride": 8,
+  "probe_rule": "Uniformly spaced, unique-depth unselected INPUT frames. Exclude every fused depth file. No external holdout access.",
+  "loss": "Mean absolute rendered depth error clipped at 0.10 m; missing prediction receives 0.10 m",
+  "minimum_loss_improvement_m": 0.0005,
+  "completion_coverage_threshold": 0.98,
+  "policy": "Build coarse TSDF then fine TSDF. Accept fine only if probe loss improves by at least 0.5 mm. Only attempt Poisson when fine was accepted and probe coverage is below 98%. Accept completion only if loss improves by a further 0.5 mm. Otherwise retain the previous model.",
+  "development_disclosure": "Designed after the fixed completion pipeline showed a failure on pioneer. All prior room/desk/pioneer evaluations are now development for this controller. Do not relabel them blind controller validation.",
+  "new_validation": "Freeze before fetching rgbd_dataset_freiburg1_desk2 images. 300 trajectory-spanning inputs, 90 disjoint heldout depths, budgets 15% and 30%, phases 0/-0.25/+0.25. desk2 is a new recording of the same office area, not a claim of a new environment.",
+  "no_post_validation_tuning": true
+}

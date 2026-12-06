@@ -1,0 +1,20 @@
+{
+  "frozen_date": "2026-12-07",
+  "method": "ray_tau05",
+  "config": {
+    "representation": "reprojection",
+    "sample_step": 16,
+    "voxel_size": 0.04,
+    "tau": 0.5,
+    "depth_tolerance": 0.05,
+    "quality_drop": 0.03,
+    "passes": 3,
+    "support_weight": false,
+    "window_factor": 0.0
+  },
+  "development": "Two sequential rounds: 8 variants then 4 additional variants, on the existing room 40-view development holdout at 15% and 30%. Selected for the best 15% depth pass rate with lower MAE and improved proxy F5. This is parameter selection, not blind testing.",
+  "audit": "Fixed configuration on room and desk, budgets 15% and 30%, 120 new depth-disjoint observations per scene. Same-trajectory observations are temporally correlated and are not independent scene ground truth.",
+  "baselines": ["uniform", "uniform_phase_minus", "uniform_phase_plus", "surface_coverage", "local_quality"],
+  "phase_offsets": [-0.25, 0.25],
+  "no_post_audit_tuning": true
+}

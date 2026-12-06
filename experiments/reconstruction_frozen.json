@@ -1,0 +1,13 @@
+{
+  "frozen_date": "2026-12-07",
+  "input_selection": "Uniform endpoint-inclusive linspace, exact ceil(N*budget) frames",
+  "baseline": {"voxel_length": 0.03, "sdf_trunc": 0.09, "depth_trunc": 4.0},
+  "fine_tsdf": {"voxel_length": 0.01, "sdf_trunc": 0.09, "depth_trunc": 4.0},
+  "surface": {"poisson_depth": 9, "scale": 1.05, "max_support_distance_m": 0.06, "threads": 6},
+  "selection_rationale": "Shared configuration improved the 5 cm depth pass rate in all four development cases. Fine TSDF preserves detail; Poisson regularizes and connects surfaces; nearest-input support prevents remote extrapolation. This combines standard methods, not a new frame-selection algorithm.",
+  "development_policy": "Original 40 + first audit 120 views for room/desk are all development data after their results were examined. Many unsuccessful selector/filter/pose/resolution/surface variants were tested and will be archived.",
+  "validation_policy": "Freeze before reading evaluation values on 90 further depth-disjoint observations per room/desk. Evaluate phase offsets 0, -0.25, +0.25. Also transfer unchanged to the full freiburg2_pioneer_slam3 trajectory with 300 inputs and 90 previously unused evaluation depths, excluding the old clip's evaluation depths from all inputs and old clip depths from new evaluation. This sequence previously had a 10-second subset tested; do not call the scene completely unseen.",
+  "budgets": [0.15, 0.30],
+  "no_post_validation_tuning": true,
+  "reporting": "Report original TSDF, fine TSDF ablation, completed fine surface; 2/5/10 cm depth thresholds, coverage, covered-only MAE, missing-penalized clipped MAE, paired temporal-block uncertainty and CPU runtime. Do not attribute reconstruction gains to frame selection."
+}
