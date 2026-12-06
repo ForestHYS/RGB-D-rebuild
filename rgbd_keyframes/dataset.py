@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from bisect import bisect_left
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, List, Sequence, Tuple
@@ -75,10 +76,10 @@ def pose_from_tum(values: Iterable[str]) -> np.ndarray:
     return pose
 
 
-def load_tum_sequence(root: Path, max_time_delta: float = 0.03) -> List[RGBDFrame]:
+def load_tum_sequence(root: Path, max_time_delta: float = 0.03, *, suffix: str = "") -> List[RGBDFrame]:
     """Load synchronized RGB, depth and ground-truth pose records."""
     root = Path(root)
-    required = [root / "rgb.txt", root / "depth.txt", root / "groundtruth.txt"]
+    required = [root / f"rgb{suffix}.txt", root / f"depth{suffix}.txt", root / f"groundtruth{suffix}.txt"]
     missing = [str(path) for path in required if not path.exists()]
     if missing:
         raise FileNotFoundError("Missing TUM files: " + ", ".join(missing))
@@ -127,4 +128,12 @@ def inspect_sequence(root: Path, frames: Sequence[RGBDFrame]) -> CameraIntrinsic
     if color.shape[:2] != depth.shape[:2]:
         raise ValueError("RGB and depth dimensions do not match")
     height, width = depth.shape[:2]
+    calibration = Path(root) / "intrinsics.json"
+    if calibration.exists():
+        intr = CameraIntrinsics(**json.loads(calibration.read_text(encoding="utf-8")))
+        if (intr.width, intr.height) != (width, height):
+            raise ValueError("intrinsics.json dimensions do not match RGB-D images")
+        if intr.fx <= 0 or intr.fy <= 0:
+            raise ValueError("Camera focal lengths must be positive")
+        return intr
     return infer_intrinsics(root, width, height)

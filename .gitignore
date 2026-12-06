@@ -17,6 +17,7 @@ venv/
 /tmp/
 
 # LaTeX build products
+/proposal_submission.pdf
 *.aux
 *.bbl
 *.bcf

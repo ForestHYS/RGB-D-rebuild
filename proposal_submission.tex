@@ -8,14 +8,21 @@
 \setlist[itemize]{leftmargin=2.5em,itemsep=0.15em,topsep=0.2em,parsep=0pt}
 \ctexset{section={beforeskip=1.1ex,afterskip=0.65ex}}
 
-\title{课程项目选题报告\\[0.35em]\normalsize 面向有限计算资源的 RGB-D 关键帧选择与高效三维重建}
-\author{姓名：黄远森\quad 学号：2023012174}
-\date{2026 年 11 月 11 日}
+\title{选题报告\\[0.35em]\normalsize 面向有限计算资源的 RGB-D 关键帧选择与高效三维重建}
+\author{\normalsize
+\begin{tabular}{ccc}
+\makebox[0.26\textwidth][c]{黄远森} &
+\makebox[0.26\textwidth][c]{刘叙杨} &
+\makebox[0.26\textwidth][c]{袁业峰}\\[0.45em]
+\makebox[0.26\textwidth][c]{学号：2023012174} &
+\makebox[0.26\textwidth][c]{学号：2023010838} &
+\makebox[0.26\textwidth][c]{学号：2023012173}
+\end{tabular}}
 
 \begin{document}
 \pagestyle{plain}
 \maketitle
-\vspace{-3.0em}
+\vspace{-4.0em}
 
 \section{研究背景}
 RGB-D 相机能够同步采集彩色图像和逐像素深度信息，是室内三维建模、机器人地图构建和增强现实的重要输入。常见重建流程会将连续深度帧融合到截断符号距离函数（TSDF）等体素表示中，但相邻帧通常存在大量冗余，全部处理会增加计算时间和数据传输开销。等间隔抽帧虽然简单，却可能在快速运动、视角变化、运动模糊或深度缺失时遗漏关键观测。因此，本项目拟研究一种适用于有限计算资源的轻量级关键帧选择方法，在减少输入帧数量的同时尽量保持三维重建质量。

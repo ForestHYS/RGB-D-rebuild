@@ -21,6 +21,7 @@ from rgbd_keyframes.selection import (
     select_uniform,
 )
 from rgbd_keyframes.visualization import save_point_cloud_preview, save_summary
+from rgbd_keyframes.coverage_selection import CoverageConfig, select_local_quality, select_surface_coverage
 
 
 def parse_args() -> argparse.Namespace:
@@ -30,7 +31,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--data", type=Path, required=True, help="TUM RGB-D sequence directory")
     parser.add_argument("--output", type=Path, default=Path("output"))
     parser.add_argument(
-        "--methods", nargs="+", choices=["all", "uniform", "motion", "adaptive"],
+        "--methods", nargs="+", choices=["all", "uniform", "motion", "adaptive", "local_quality", "surface_coverage"],
         default=["all", "uniform", "motion", "adaptive"],
     )
     parser.add_argument("--max-frames", type=int, default=120)
@@ -85,6 +86,7 @@ def main() -> None:
                 "available_frames": len(frames),
                 "intrinsics": asdict(intr),
                 "selection": asdict(config),
+                "coverage_selection": asdict(CoverageConfig(depth_trunc=args.depth_trunc)),
                 "voxel_length": args.voxel_length,
                 "sdf_trunc": args.sdf_trunc,
                 "depth_trunc": args.depth_trunc,
@@ -100,6 +102,8 @@ def main() -> None:
         "uniform": lambda fs, cfg: select_uniform(fs, cfg),
         "motion": lambda fs, cfg: select_motion(fs, cfg),
         "adaptive": lambda fs, cfg: select_adaptive(fs, intr, cfg),
+        "local_quality": lambda fs, cfg: select_local_quality(fs, intr, cfg, CoverageConfig(depth_trunc=args.depth_trunc)),
+        "surface_coverage": lambda fs, cfg: select_surface_coverage(fs, intr, cfg, CoverageConfig(depth_trunc=args.depth_trunc)),
     }
     requested = list(dict.fromkeys(args.methods))
     # A full-frame reference is always needed for quality evaluation.
