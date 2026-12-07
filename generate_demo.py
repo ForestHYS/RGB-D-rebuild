@@ -178,8 +178,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Generate a tiny TUM-style RGB-D demo sequence")
     parser.add_argument("--output", type=Path, default=Path("data/demo_freiburg1"))
     parser.add_argument("--frames", type=int, default=30)
+    parser.add_argument("--width", type=int, default=640)
+    parser.add_argument("--height", type=int, default=480)
     parser.add_argument("--profile", choices=["easy", "challenge"], default="easy")
     parser.add_argument("--seed", type=int, default=7)
     args = parser.parse_args()
-    generate(args.output, frames=args.frames, profile=args.profile, seed=args.seed)
+    if args.width < 8 or args.height < 8 or args.frames < 2:
+        parser.error("Need at least two frames and image dimensions >= 8")
+    generate(args.output, frames=args.frames, width=args.width, height=args.height, profile=args.profile, seed=args.seed)
     print(f"Demo sequence written to {args.output.resolve()}")

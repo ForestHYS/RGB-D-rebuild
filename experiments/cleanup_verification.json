@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-08",
+  "archive_commit": "c381671",
+  "real_recording_selection_checks": [
+    {
+      "scene": "room",
+      "budget": 0.15,
+      "indices_unchanged": true
+    },
+    {
+      "scene": "room",
+      "budget": 0.3,
+      "indices_unchanged": true
+    },
+    {
+      "scene": "desk",
+      "budget": 0.15,
+      "indices_unchanged": true
+    },
+    {
+      "scene": "desk",
+      "budget": 0.3,
+      "indices_unchanged": true
+    }
+  ],
+  "tsdf_source_unchanged": true,
+  "poisson_and_depth_metric_functions_ast_identical": true,
+  "time_block_comparison": "Original 90-view protocol preserved; handles fewer than12 views and zero-valid temporal blocks without empty-block division.",
+  "pytest_passed": 10,
+  "cli_end_to_end": "baseline/adaptive synthetic12 inputs+2 depth-disjoint holdout views, exported meshes/clouds, finite paired intervals",
+  "archived_90_view_comparisons_unchanged": 4
+}

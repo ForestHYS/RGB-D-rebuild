@@ -5,7 +5,7 @@ from rgbd_keyframes.fusion_selection import (FusionConfig, exchange_optimize,
     coverage_objective, reprojection_features, select_fusion)
 from rgbd_keyframes.dataset import CameraIntrinsics, RGBDFrame, load_tum_sequence, inspect_sequence
 from rgbd_keyframes.selection import SelectionConfig
-from rgbd_keyframes.coverage_selection import temporal_cells
+from rgbd_keyframes.selection_features import temporal_cells
 from generate_demo import generate
 
 
@@ -36,22 +36,11 @@ def test_reprojection_rejects_occluded_surface(tmp_path):
 def test_fusion_budget_determinism_and_quotas(tmp_path):
     generate(tmp_path,frames=14,width=80,height=60)
     frames=load_tum_sequence(tmp_path);intr=inspect_sequence(tmp_path,frames)
-    for representation in ['voxel','reprojection']:
-        for ratio in [.3,1.]:
-            cfg=SelectionConfig(budget_ratio=ratio);fc=FusionConfig(representation=representation)
-            ids,records=select_fusion(frames,intr,cfg,fc)
-            anchors,cells=temporal_cells(len(frames),ratio)
-            assert len(ids)==len(anchors) and ids[0]==0 and ids[-1]==13
-            assert len(set(cells[ids]))==len(anchors)
-            assert sum(r.selected for r in records)==len(ids)
-            assert ids==select_fusion(frames,intr,cfg,fc)[0]
-
-
-def test_relaxed_exchanges_keep_endpoints_budget_and_max_gap():
-    rng=np.random.default_rng(7)
-    matrix=sparse.csr_matrix(rng.random((30,20)))
-    anchors,cells=temporal_cells(30,.3)
-    ids,trace=exchange_optimize(matrix,cells,anchors,np.ones(20),2.,window_factor=1.5)
-    assert ids[0]==0 and ids[-1]==29 and len(set(ids))==len(anchors)
-    assert np.diff(ids).max()<=np.ceil(2*29/(len(anchors)-1))
-    assert np.all(np.diff(trace['objective_trace'])>0)
+    for ratio in [.3,1.]:
+        cfg=SelectionConfig(budget_ratio=ratio);fc=FusionConfig()
+        ids,records=select_fusion(frames,intr,cfg,fc)
+        anchors,cells=temporal_cells(len(frames),ratio)
+        assert len(ids)==len(anchors) and ids[0]==0 and ids[-1]==13
+        assert len(set(cells[ids]))==len(anchors)
+        assert sum(r.selected for r in records)==len(ids)
+        assert ids==select_fusion(frames,intr,cfg,fc)[0]

@@ -12,7 +12,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 from prepare_tum import SOURCES,download,evenly_spaced_indices
 from rgbd_keyframes.dataset import CameraIntrinsics,load_tum_sequence
-from run_tum_experiments import write_json
+from rgbd_keyframes.io import write_json
 
 ROOT=Path('data/tum')
 PROTOCOL=Path('experiments/three_case_protocol.json')

@@ -1,0 +1,6 @@
+{
+  "selection": {"sample_step": 16, "tau": 0.5, "depth_tolerance": 0.05, "quality_drop": 0.03, "passes": 3},
+  "baseline": {"voxel_length": 0.03, "sdf_trunc": 0.09, "depth_trunc": 4.0},
+  "fine_tsdf": {"voxel_length": 0.01, "sdf_trunc": 0.09, "depth_trunc": 4.0},
+  "surface": {"poisson_depth": 9, "max_support_distance_m": 0.06}
+}

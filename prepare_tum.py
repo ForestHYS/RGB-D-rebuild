@@ -96,7 +96,10 @@ def prepare(name: str, root: Path, frame_count: int, holdout_count: int) -> dict
             if rel.name in ['rgb.txt', 'depth.txt', 'groundtruth.txt']:
                 with tar.extractfile(member) as src, (metadata / rel.name).open('wb') as out:
                     shutil.copyfileobj(src, out)
-    frames = load_tum_sequence(metadata)
+    original = load_tum_sequence(metadata)
+    frames=[];seen=set()
+    for frame in original:
+        if frame.depth_path.name not in seen:frames.append(frame);seen.add(frame.depth_path.name)
     selected = evenly_spaced_indices(len(frames), frame_count)
     input_depths = {frames[i].depth_path for i in selected}
     selected_set = set(selected)
@@ -139,9 +142,9 @@ def prepare(name: str, root: Path, frame_count: int, holdout_count: int) -> dict
         chosen = [(i, f, pose) for i, f, pose in rows if i in indices]
         for kind in ['rgb', 'depth']:
             (output / f'{kind}{suffix}.txt').write_text('# timestamp filename\n' + ''.join(
-                f'{f.timestamp:.6f} {kind}/{getattr(f, kind + "_path").name}\n' for _, f, _ in chosen), encoding='utf-8')
+                f'{f.rgb_path.stem} {kind}/{getattr(f, kind + "_path").name}\n' for _, f, _ in chosen), encoding='utf-8')
         (output / f'groundtruth{suffix}.txt').write_text('# timestamp tx ty tz qx qy qz qw\n' + ''.join(
-            f'{f.timestamp:.6f} {pose}\n' for _, f, pose in chosen), encoding='utf-8')
+            f'{f.rgb_path.stem} {pose}\n' for _, f, pose in chosen), encoding='utf-8')
     # Official TUM recommendation for pre-registered RGB-D without undistortion.
     intr = CameraIntrinsics(320, 240, 525 / 2, 525 / 2, 319.5 / 2, 239.5 / 2)
     (output / 'intrinsics.json').write_text(json.dumps(asdict(intr), indent=2), encoding='utf-8')
@@ -171,7 +174,7 @@ def main():
     p.add_argument('--sequences', nargs='+', choices=list(SOURCES), default=['desk', 'room'])
     p.add_argument('--root', type=Path, default=Path('data/tum'))
     p.add_argument('--frames', type=int, default=300)
-    p.add_argument('--holdout', type=int, default=40)
+    p.add_argument('--holdout', type=int, default=90)
     a = p.parse_args()
     with ThreadPoolExecutor(max_workers=2) as pool:
         jobs = [pool.submit(prepare, name, a.root, a.frames, a.holdout) for name in a.sequences]
