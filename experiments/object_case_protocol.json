@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-07",
+  "method_commit": "5de8e51",
+  "policy": "Targeted promising object-reconstruction sequences chosen from official descriptions before downloading images or evaluating; not an unbiased generalization sample. Frozen method and parameters unchanged. All results reported; no videos.",
+  "input_frames": 300,
+  "heldout_frames": 90,
+  "budgets": [
+    0.15,
+    0.3
+  ],
+  "phases": [
+    0,
+    -0.25,
+    0.25
+  ],
+  "data_rule": "Nearest RGB/depth/GT association within 0.03 s, deduplicate depth files before uniformly sampling whole synchronized trajectory. Heldout depths disjoint from every input. RGB and uint16 depth use exact [::2,::2] decimation. Prepared records use the unique RGB timestamp while preserving the associated GT pose value.",
+  "calibration_source": "https://cvg.cit.tum.de/data/datasets/rgbd-dataset/file_formats",
+  "scenes": {
+    "fr1_teddy": {
+      "sequence": "rgbd_dataset_freiburg1_teddy",
+      "url": "https://webshare.cvg.cit.tum.de/g/rgbd/dataset/freiburg1/rgbd_dataset_freiburg1_teddy.tgz",
+      "bytes": 878811211,
+      "purpose": "Multiple viewpoints of a large teddy; curved surfaces",
+      "intrinsics_full": [
+        525.0,
+        525.0,
+        319.5,
+        239.5
+      ],
+      "calibration_note": "Registered RGB-D ROS-default intrinsics convention, as in prior Freiburg 1/2 experiments; no extra depth scaling or undistortion"
+    },
+    "fr2_dishes": {
+      "sequence": "rgbd_dataset_freiburg2_dishes",
+      "url": "https://webshare.cvg.cit.tum.de/g/rgbd/dataset/freiburg2/rgbd_dataset_freiburg2_dishes.tgz",
+      "bytes": 1518207248,
+      "purpose": "Tabletop dishes and silverware from multiple perspectives; edges and small structures",
+      "intrinsics_full": [
+        525.0,
+        525.0,
+        319.5,
+        239.5
+      ],
+      "calibration_note": "Registered RGB-D ROS-default intrinsics convention, as in prior Freiburg 1/2 experiments; no extra depth scaling or undistortion"
+    },
+    "fr3_teddy": {
+      "sequence": "rgbd_dataset_freiburg3_teddy",
+      "url": "https://webshare.cvg.cit.tum.de/g/rgbd/dataset/freiburg3/rgbd_dataset_freiburg3_teddy.tgz",
+      "bytes": 1245298463,
+      "purpose": "Two rounds around a teddy at different heights; fur and smooth shirt",
+      "intrinsics_full": [
+        535.4,
+        539.2,
+        320.1,
+        247.6
+      ],
+      "calibration_note": "Published Freiburg 3 already-undistorted calibration"
+    }
+  }
+}

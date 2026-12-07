@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-07",
+  "settings": ["300_320", "300_640", "600_320"],
+  "budgets": [0.15, 0.30],
+  "phases": [0, -0.25, 0.25],
+  "method": "Frozen coarse TSDF versus current input-quality-controlled reconstruction. No method or threshold changes.",
+  "data": "Preserve prior room 300 input and 90 validation depth observations and associated poses. 600 input is a nested superset of 300, adding 300 time-uniform depth-unique observations excluding validation. Native 640x480 images decoded from original TUM archive; 320x240 is exact decimation. Same registered-RGBD ROS-default intrinsics convention at both sizes.",
+  "evaluation": "All models evaluated on the same original 90 holdout views at 320x240, pixel stride 4, identical physical rays and valid-depth masks. Both resolutions therefore use exactly the same external observations/pixels; depth metrics are comparable. Native-resolution external dense evaluation is not included.",
+  "fscore": "Main phase only, deterministic 150k mesh surface samples, shared all600 coarse TSDF point-cloud reference built from original 640x480 inputs. This proxy is not geometric ground truth. New F-scores cannot be directly compared to old tables with a different reference.",
+  "timing": "Fresh serial runs, 6 CPU threads, full candidate construction and probe checks included; external evaluation and export excluded. Single runs, no speedup claim.",
+  "limits": "Known GT poses and an already-studied room recording; controlled sensitivity check, not unseen-scene validation. Fixed 32 internal probes and fixed Poisson depth remain unchanged. More pixels or more input frames also increase computation. No videos."
+}
